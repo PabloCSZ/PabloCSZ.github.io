@@ -1,0 +1,495 @@
+---
+title: "E-Commerce Assortment, Retention & Funnel Analytics"
+description: "Cloud data warehousing in Google BigQuery paired with statistical analysis and visualization in R"
+date: "2026-12-03"
+categories: [BigQuery, SQL, R, Product Analytics]
+execute:
+  warning: false
+  message: false
+---
+
+## Executive Summary & Workflow
+
+This analysis evaluates commercial performance using the public *TheLook E-Commerce* (`bigquery-public-data.thelook_ecommerce`) dataset hosted in Google BigQuery for analytics testing and training. The dataset is structured as a multi-table retail warehouse containing \~3.36 million rows across orders, line items, catalog products, registered users, and web clickstream logs.
+
+In real e-commerce environments, transactional and clickstream logs quickly scale beyond what local memory can handle comfortably. Cloud data warehouses like Google BigQuery solve this by running selections, filters, multi-table joins, and aggregations directly on cloud storage, reducing millions of raw records into compact summary tables that can be explored locally. Queries can also be saved as **Views** (virtual tables that reflect the latest data on demand) or automated as **Scheduled Queries** to feed live dashboards and downstream models.
+
+To mirror a realistic analytics workflow, this project splits the work into two stages—answering three core questions about profitability, customer retention, and shopping-funnel behavior:
+
+- **Stage 1 — Cloud Aggregation (Google BigQuery):** Multi-table joins, cohort window functions, and clickstream sessionization over 2.4M web events were executed in BigQuery SQL.
+
+- **Stage 2 — Statistical Inference & Visualization (R):** Compact aggregated extracts were analyzed locally in R to visualize margin leakage, customer retention, and funnel drop-off—formally testing whether observed differences are statistically meaningful or synthetic baseline noise.
+
+```{r}
+#| label: setup
+#| message: false
+#| code-summary: Load R packages & frozen BigQuery extracts
+#| include: false
+
+library(tidyverse)
+library(scales)
+library(gt)
+library(broom)
+library(ggrepel)
+
+# Load frozen CSV extracts exported from BigQuery
+df_margin <- read_csv("data/01_assortment_margin.csv")
+df_cohort <- read_csv("data/02a_cohort_retention.csv")
+df_hooks  <- read_csv("data/02b_hook_categories.csv")
+df_funnel <- read_csv("data/03_traffic_funnel.csv")
+```
+
+## 1. Which product categories generate the highest net profit, and which ones lose revenue through returns?
+
+### Translated as: Assortment Profitability & Margin Leakage
+
+**Why it matters in e-marketing:** Marketing teams frequently optimize ad spend and homepage placement around *gross revenue* or click volume. However, if a high-selling category suffers from high return rates or thin supplier margins, pushing more paid traffic to it quietly erodes profit (*margin leakage*). Separating realized net profit from returned revenue helps e-marketing teams reallocate ad budgets toward high-margin winners and flag problem categories for better sizing guides, product descriptions, or quality checks.
+
+**How the BigQuery SQL works:** The `order_items` table records every individual item ever ordered—including items that were later returned or cancelled. In Step 1, `COUNTIF()` counts items by fulfillment status, while conditional `SUM(IF(...))` aggregates realized revenue (`Complete` items) separately from revenue lost to `Returned` items. Because product categories and supplier costs live in the separate `products` table, we merge both tables with a `JOIN` on `product_id = id` so BigQuery can group by `category` and compute `net_cost`. In Step 2, `SAFE_DIVIDE()` computes return rates, cancellation rates, and net profit margins without risking division-by-zero errors, and a `RANK() OVER (...)` window function paired with `ORDER BY` sorts the most profitable categories to the top.
+
+::: {.callout-note collapse="true" title="Show BigQuery SQL (01_assortment_margin.sql)"}
+``` sql
+-- STEP 1: Aggregate item counts, completed sales, and returned revenue by category.
+--         BigQuery's columnar engine only scans the 7 referenced columns across
+--         order_items and products, ignoring all unused columns.
+WITH category_metrics AS (
+  SELECT
+    p.category,                                                      -- Product category (e.g., Jeans, Outerwear)
+    COUNT(oi.id) AS total_items_ordered,                             -- Total line items placed (all statuses)
+    COUNTIF(oi.status = 'Complete')  AS completed_items,             -- Items successfully delivered and completed
+    COUNTIF(oi.status = 'Returned')  AS returned_items,              -- Items returned by the customer
+    COUNTIF(oi.status = 'Cancelled') AS cancelled_items,             -- Items cancelled before fulfillment
+
+    -- Revenue & supplier cost counted ONLY on Completed sales (realized business)
+    ROUND(SUM(IF(oi.status = 'Complete', oi.sale_price, 0)), 2) AS net_revenue,
+    ROUND(SUM(IF(oi.status = 'Complete', p.cost, 0)), 2)        AS net_cost,
+
+    -- Gross sales value lost specifically to customer returns (margin leakage)
+    ROUND(SUM(IF(oi.status = 'Returned', oi.sale_price, 0)), 2) AS returned_revenue
+  FROM `bigquery-public-data.thelook_ecommerce.order_items` AS oi
+  JOIN `bigquery-public-data.thelook_ecommerce.products` AS p
+    ON oi.product_id = p.id                                          -- Link each line item to its catalog product
+  GROUP BY p.category
+)
+
+-- STEP 2: Calculate return/cancel rates, net profit, profit margin, and profit rank.
+SELECT
+  category,
+  total_items_ordered,
+  completed_items,
+
+  -- % of all ordered items that were returned or cancelled
+  ROUND(SAFE_DIVIDE(returned_items, total_items_ordered) * 100, 2)  AS return_rate_pct,
+  ROUND(SAFE_DIVIDE(cancelled_items, total_items_ordered) * 100, 2) AS cancel_rate_pct,
+
+  -- Realized financial performance (Completed sales only)
+  net_revenue,
+  ROUND(net_revenue - net_cost, 2)                                  AS net_profit,
+  ROUND(SAFE_DIVIDE(net_revenue - net_cost, net_revenue) * 100, 2)  AS net_margin_pct,
+  returned_revenue,
+
+  -- Window function ranking categories from highest (1) to lowest net profit
+  RANK() OVER (ORDER BY (net_revenue - net_cost) DESC)              AS profit_rank
+FROM category_metrics
+ORDER BY profit_rank;
+```
+:::
+
+```{r}
+#| label: fig-margin-quadrant
+#| fig-cap: "Category Net Margin (%) vs. Return Rate (%). Bubble size reflects Net Revenue."
+#| fig-width: 8
+#| fig-height: 5.5
+
+# Calculate overall medians to draw quadrant reference lines
+med_return <- median(df_margin$return_rate_pct, na.rm = TRUE)
+med_margin <- median(df_margin$net_margin_pct, na.rm = TRUE)
+
+# Select the 6 highest and 6 lowest categories by Net Margin (%)
+extreme_margins <- bind_rows(
+  df_margin |> slice_max(net_margin_pct, n = 6, with_ties = FALSE),
+  df_margin |> slice_min(net_margin_pct, n = 6, with_ties = FALSE)
+) |>
+  distinct(category, .keep_all = TRUE)
+
+ggplot(df_margin, aes(x = return_rate_pct, y = net_margin_pct)) +
+  geom_vline(xintercept = med_return, linetype = "dashed", color = "grey60") +
+  geom_hline(yintercept = med_margin, linetype = "dashed", color = "grey60") +
+  geom_point(aes(size = net_revenue, color = net_profit), alpha = 0.85) +
+  geom_text_repel(
+    data = extreme_margins,
+    aes(label = category),
+    size = 3.2,
+    box.padding = 0.4,
+    point.padding = 0.3,
+    max.overlaps = 20,
+    seed = 42
+  ) +
+  scale_size_continuous(labels = dollar_format(), name = "Net Revenue") +
+  scale_color_viridis_c(labels = dollar_format(), name = "Net Profit") +
+  labs(
+    title = "Category Profitability vs. Return Leakage",
+    subtitle = "Top 6 and bottom 6 categories by Net Profit Margin (%) labeled; dashed lines show medians",
+    x = "Return Rate (%)",
+    y = "Net Profit Margin (%)"
+  ) +
+  theme_minimal(base_size = 12)
+```
+
+```{r}
+#| label: tbl-top-categories
+#| tbl-cap: "Top 10 Product Categories Ranked by Net Profit (click on the variable titles to change the ranking)"
+
+df_margin |>
+  arrange(desc(net_margin_pct)) |>
+  select(
+    Category = category,
+    `Completed Items` = completed_items,
+    `Return Rate (%)` = return_rate_pct,
+    `Net Revenue` = net_revenue,
+    `Net Profit` = net_profit,
+    `Net Margin (%)` = net_margin_pct
+  ) |>
+  gt() |>
+  fmt_number(columns = `Completed Items`, decimals = 0) |>
+  fmt_currency(columns = c(`Net Revenue`, `Net Profit`), decimals = 0) |>
+  fmt_number(columns = c(`Return Rate (%)`, `Net Margin (%)`), decimals = 1) |>
+  opt_interactive(
+    use_sorting = TRUE,
+    use_search = TRUE,
+    use_page_size_select = TRUE,
+    page_size_default = 10
+  )
+```
+
+Across the catalog, most product categories cluster tightly around a median return rate of roughly 10.1%, with two notable outliers sitting at opposite extremes: Suits (\<8.5% return rate) and Clothing Sets (\>13.5% return rate). Interpreting these extremes requires statistical caution, however, as both sit at the bottom of the sales-volume distribution (Clothing Sets has the lowest volume overall and Suits the third lowest), meaning their positions may partly reflect small-sample variance across individual items rather than stable structural trends. Even so, both categories warrant closer monitoring across ad targeting, product design, and funnel channels—particularly Clothing Sets, which combines the highest return rate with the lowest net profit margin and weakest sales volume, pointing to a potential market-fit mismatch that could justify discontinuing the line if underperformance persists. The clearest commercial opportunity lies in Blazers & Jackets, which achieves the highest relative net profit margin alongside a comparatively low return rate; while its sales volume is not negligible, it still trails well below the category median, making it a prime candidate for targeted marketing investment to generate additional data and scale high-margin growth.
+
+## 2. How quickly do new customers return after their first purchase, and do specific entry categories drive repeat buyers?
+
+**Why it matters in e-marketing:** Acquiring a brand-new customer through paid ads is far more expensive than converting an existing buyer a second time. **Cohort retention** tells growth teams *when* new customers typically drop off, pinpointing the exact window to trigger email campaigns, loyalty offers, or retargeting ads. Pairing retention with **"hook" category analysis** (product types that are appeling to the customers) reveals which entry products turn first-time shoppers into loyal repeat buyers—allowing acquisition campaigns to bid more aggressively on high-lifetime-value (LTV) entry products instead of one-off bargain items.
+
+### 2.A Monthly Cohort retention
+
+**How the BigQuery SQL works:** Starting from the `orders` table, Step 1 filters out cancelled and returned orders and truncates each purchase timestamp to the first day of its calendar month using `DATE_TRUNC()`. Step 2 assigns every customer to their permanent acquisition cohort (`MIN(order_month)`). Step 3 joins that cohort month back to all of the customer's subsequent orders and uses `DATE_DIFF()` to measure how many months elapsed since their first purchase (`0` = acquisition month, `1` = one month later, etc.), scoped to the last 12 cohorts so the visualization remains readable. Finally, Steps 4 and 5 isolate each cohort's starting size at Month 0 (`cohort_size`) and divide each month's returning unique buyers (`active_users`) by that fixed baseline using `SAFE_DIVIDE()`.
+
+::: {.callout-note collapse="true" title="Show BigQuery SQL (02a_cohort_retention.sql)"}
+``` sql
+-- STEP 1: Keep only valid purchases (exclude cancelled/returned orders)
+--         and round each order timestamp down to the 1st of its month.
+WITH valid_orders AS (
+  SELECT
+    user_id,
+    order_id,
+    DATE_TRUNC(DATE(created_at), MONTH) AS order_month   -- e.g., 2026-01-19 -> 2026-01-01
+  FROM `bigquery-public-data.thelook_ecommerce.orders`
+  WHERE status NOT IN ('Cancelled', 'Returned')
+),
+
+-- STEP 2: Assign every customer to their permanent "cohort" (their very first purchase month).
+--         Result has 1 row per unique customer.
+user_cohorts AS (
+  SELECT
+    user_id,
+    MIN(order_month) AS cohort_month                     -- The month this user first became a customer
+  FROM valid_orders
+  GROUP BY user_id
+),
+
+-- STEP 3: Attach each user's cohort_month back to ALL of their orders,
+--         and count how many months passed between their first order and each later order.
+cohort_activity AS (
+  SELECT
+    c.cohort_month,
+    -- Age of the cohort at the time of the order (0 = first month, 1 = next month, etc.)
+    DATE_DIFF(v.order_month, c.cohort_month, MONTH) AS months_since_first_order,
+    -- Count unique customers from this cohort who placed >= 1 order in that specific month
+    COUNT(DISTINCT v.user_id) AS active_users
+  FROM valid_orders AS v
+  JOIN user_cohorts AS c
+    ON v.user_id = c.user_id
+  -- Keep only cohorts acquired in the last 12 months so the final heatmap stays readable
+  WHERE c.cohort_month >= DATE_SUB(DATE_TRUNC(CURRENT_DATE(), MONTH), INTERVAL 12 MONTH)
+  GROUP BY c.cohort_month, months_since_first_order
+),
+
+-- STEP 4: Pull out each cohort's starting size (Month 0 active_users = total new buyers)
+--         so we can use it as the fixed denominator for retention_rate_pct.
+cohort_sizes AS (
+  SELECT
+    cohort_month,
+    active_users AS cohort_size
+  FROM cohort_activity
+  WHERE months_since_first_order = 0
+)
+
+-- STEP 5: Final output — divide each month's returning users by the cohort's original size.
+SELECT
+  a.cohort_month,                                        -- Acquisition month (e.g., 2026-01-01)
+  s.cohort_size,                                         -- Total brand-new buyers in that month (fixed denominator)
+  a.months_since_first_order,                            -- 0 = acquisition month, 1 = 1 month later, etc. (non-cumulative)
+  a.active_users,                                        -- How many of those original buyers ordered in that specific month
+  ROUND(SAFE_DIVIDE(a.active_users, s.cohort_size) * 100, 2) AS retention_rate_pct
+FROM cohort_activity AS a
+JOIN cohort_sizes AS s
+  ON a.cohort_month = s.cohort_month
+ORDER BY a.cohort_month, a.months_since_first_order;
+```
+:::
+
+```{r}
+#| label: fig-cohort-heatmap
+#| fig-cap: "Monthly Customer Retention Heatmap (excluding Month 0 = 100% baseline to highlight repeat dynamics)."
+#| fig-width: 8.5
+#| fig-height: 5
+
+# Prepare cohort labels and exclude Month 0 so color scale highlights Months 1–12
+cohort_plot_data <- df_cohort |>
+  filter(months_since_first_order > 0) |>
+  mutate(
+    cohort_label = paste0(
+      format(as.Date(cohort_month), "%Y-%m"),
+      " (n=", comma(cohort_size), ")"
+    )
+  )
+
+ggplot(
+  cohort_plot_data,
+  aes(x = factor(months_since_first_order), y = fct_rev(cohort_label), fill = retention_rate_pct)
+) +
+  geom_tile(color = "white", linewidth = 0.4) +
+  geom_text(aes(label = sprintf("%.1f%%", retention_rate_pct)), size = 2.8) +
+  scale_fill_gradient(low = "#f0f4ff", high = "#1d4ed8", name = "Retention (%)") +
+  labs(
+    title = "Monthly Cohort Retention Rate (Months 1–12)",
+    x = "Months Since First Purchase",
+    y = "Acquisition Cohort (Month & Size)"
+  ) +
+  theme_minimal(base_size = 11)
+```
+
+### 2B. Do Entry ("Hook") Categories are working?
+
+**How the BigQuery SQL works:** To identify each shopper's entry product, Step 1 joins `order_items` to `products` for valid purchases. Step 2 calculates how many distinct lifetime orders each customer placed (`total_orders`), flagging anyone with more than one order as a repeat buyer. Step 3 applies the `ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY created_at ASC, order_item_id ASC)` window function to rank every item a customer bought chronologically, restarting the counter at `1` for each user. Step 4 filters to `rn = 1` (each customer's very first item), groups by `first_category`, and calculates the repeat-buyer rate. In R, a Chi-square test of independence then evaluates whether differences across entry categories reflect real behavioral preferences or uniform synthetic generation.
+
+::: {.callout-note collapse="true" title="Show BigQuery SQL (02b_hook_categories.sql)"}
+``` sql
+-- STEP 1: Join line items to products and keep only valid purchases
+--         (excluding cancelled or returned items).
+WITH valid_items AS (
+  SELECT
+    oi.user_id,
+    oi.order_id,
+    oi.id AS order_item_id,                            -- Unique ID for each individual item row
+    oi.created_at,                                     -- Timestamp when the item was ordered
+    p.category                                         -- Product category (e.g., Jeans, Outerwear)
+  FROM `bigquery-public-data.thelook_ecommerce.order_items` AS oi
+  JOIN `bigquery-public-data.thelook_ecommerce.products` AS p
+    ON oi.product_id = p.id
+  WHERE oi.status NOT IN ('Cancelled', 'Returned')
+),
+
+-- STEP 2: Count total distinct orders placed by each customer over their lifetime.
+--         Result has 1 row per customer.
+user_order_counts AS (
+  SELECT
+    user_id,
+    COUNT(DISTINCT order_id) AS total_orders           -- 1 = one-time buyer; >1 = repeat customer
+  FROM valid_items
+  GROUP BY user_id
+),
+
+-- STEP 3: Rank every item a customer ever bought in chronological order.
+--         PARTITION BY user_id restarts the counter at 1 for each new customer.
+--         order_item_id ASC breaks ties if a user bought 2 items in the exact same second.
+first_purchase AS (
+  SELECT
+    user_id,
+    category AS first_category,
+    ROW_NUMBER() OVER (
+      PARTITION BY user_id
+      ORDER BY created_at ASC, order_item_id ASC
+    ) AS rn                                            -- rn = 1 flags the customer's entry item
+  FROM valid_items
+)
+
+-- STEP 4: Keep only each customer's entry item (rn = 1), attach their lifetime
+--         order count, and calculate the repeat-buyer rate per starting category.
+SELECT
+  fp.first_category,                                   -- Category of the customer's very first item
+  COUNT(fp.user_id) AS acquired_customers,             -- Total customers who started in this category
+  COUNTIF(uoc.total_orders > 1) AS repeat_customers,   -- How many later placed a 2nd+ order
+  ROUND(
+    SAFE_DIVIDE(COUNTIF(uoc.total_orders > 1), COUNT(fp.user_id)) * 100,
+    2
+  ) AS repeat_rate_pct                                 -- % of starting buyers who became repeat buyers
+FROM first_purchase AS fp
+JOIN user_order_counts AS uoc
+  ON fp.user_id = uoc.user_id
+WHERE fp.rn = 1                                        -- Filter to 1 row per customer (entry item only)
+GROUP BY fp.first_category
+ORDER BY repeat_rate_pct DESC;
+```
+:::
+
+```{r}
+#| label: fig-hook-categories
+#| fig-cap: "Repeat-Buyer Rate (%) by Customer's First Purchased Category."
+#| fig-width: 8
+#| fig-height: 6
+
+df_hooks |>
+  ggplot(aes(x = reorder(first_category, repeat_rate_pct), y = repeat_rate_pct)) +
+  geom_col(fill = "#1d4ed8", alpha = 0.85, width = 0.7) +
+  geom_text(
+    aes(label = paste0(repeat_rate_pct, "% (n=", comma(acquired_customers), ")")),
+    hjust = -0.05, size = 3
+  ) +
+  coord_flip() +
+  expand_limits(y = max(df_hooks$repeat_rate_pct) * 1.25) +
+  labs(
+    title = "Repeat-Purchase Rate by Entry ('Hook') Category",
+    x = "First Category Purchased",
+    y = "Repeat Customers (%)"
+  ) +
+  theme_minimal(base_size = 11)
+
+```
+
+```{r}
+#| label: test-hook-categories
+#| code-summary: "Chi-square test of independence across starting categories"
+
+# Build a 2-column contingency matrix: [repeat_customers, one_time_customers]
+hook_matrix <- df_hooks |>
+  mutate(one_time_customers = acquired_customers - repeat_customers) |>
+  select(repeat_customers, one_time_customers) |>
+  as.matrix()
+
+hook_test <- chisq.test(hook_matrix)
+tidy(hook_test) |>
+  gt() |>
+  fmt_number(columns = statistic, decimals = 2) |>
+  fmt_scientific(columns = p.value, decimals = 3)
+
+```
+
+The monthly cohort heatmap reveals no fixed seasonal or lifecycle rhythm in repurchase timing—customers across different cohorts return at irregular intervals rather than following a predictable post-purchase cycle. Over time, however, overall retention shows a positive upward trend, with more recent acquisition cohorts consistently demonstrating higher repeat-purchase rates at comparable lags than earlier cohorts. The "hook" category analysis adds a sharper behavioral explanation: repeat-purchase rates vary significantly depending on the customer's first product category. This suggests that long-term retention is driven less by when a shopper is acquired and more by what they buy first—likely acting as a proxy for distinct customer profiles and shopping intent. As a next step, segmenting top-performing entry categories by customer demographics and acquisition channel would help identify which specific product–audience combinations generate the strongest repeat-buyer lift.
+
+## 3. Which marketing channels bring high-intent buyers versus cart abandoners?
+
+### Translated as Marketing Traffic Funnel & Cart Abandonment
+
+**Why it matters in e-marketing:** Raw traffic volume can be misleading: a paid channel may look inexpensive on a cost-per-click basis while sending low-intent visitors who never check out. Breaking the customer journey into stages (*Product View* $\rightarrow$ *Add to Cart* $\rightarrow$ *Purchase*) by `traffic_source` distinguishes two very different problems. Low *product-to-cart* rates point to targeting or landing-page mismatches, whereas high *cart abandonment* signals late-stage friction (unexpected shipping costs, slow checkout, or missing payment options) that can be addressed through checkout optimization and abandoned-cart recovery emails.
+
+**How the BigQuery SQL works:** The `events` table logs \~2.4 million individual webpage clicks, where a single shopper's visit generates multiple rows sharing one `session_id`. Step 1 flags each click with simple `TRUE`/`FALSE` indicators for product views, cart additions, and completed purchases. Step 2 collapses the clickstream down to one row per browsing session (`GROUP BY session_id, traffic_source`), using BigQuery's `LOGICAL_OR()` to mark whether a session reached each funnel stage at least once. Step 3 counts qualifying sessions per marketing channel with `COUNTIF()`, and Step 4 calculates stage-to-stage conversion rates and cart abandonment percentages with `SAFE_DIVIDE()`. In R, a multi-sample proportion test (`prop.test()`) checks whether conversion rates differ significantly across channels.
+
+::: {.callout-note collapse="true" title="Show BigQuery SQL (03_traffic_funnel.sql)"}
+``` sql
+-- STEP 1: Flag each individual website click with simple TRUE/FALSE columns.
+--         Result still has 1 row per click (~2.4M rows).
+WITH clicked_steps AS (
+  SELECT
+    session_id,
+    traffic_source,                                    -- Marketing channel (e.g., Email, Adwords, Organic)
+    event_type = 'product'  AS is_product_click,       -- TRUE if this click viewed a product page
+    event_type = 'cart'     AS is_cart_click,          -- TRUE if this click added an item to the cart
+    event_type = 'purchase' AS is_purchase_click       -- TRUE if this click completed checkout
+  FROM `bigquery-public-data.thelook_ecommerce.events`
+),
+
+-- STEP 2: Sessionize the clickstream — collapse all clicks into 1 row per session.
+--         LOGICAL_OR() returns TRUE if the step happened at least once in that session.
+session_funnel AS (
+  SELECT
+    session_id,
+    traffic_source,
+    LOGICAL_OR(is_product_click)  AS viewed_product,
+    LOGICAL_OR(is_cart_click)     AS added_to_cart,
+    LOGICAL_OR(is_purchase_click) AS completed_purchase
+  FROM clicked_steps
+  GROUP BY session_id, traffic_source
+),
+
+-- STEP 3: Count how many sessions reached each funnel stage per marketing channel.
+--         Separating counts here keeps the final percentage formulas clean.
+channel_counts AS (
+  SELECT
+    traffic_source,
+    COUNT(session_id)           AS total_sessions,     -- All browsing sessions from this channel
+    COUNTIF(viewed_product)     AS product_sessions,   -- Sessions that viewed >= 1 product
+    COUNTIF(added_to_cart)      AS cart_sessions,      -- Sessions that added >= 1 item to cart
+    COUNTIF(completed_purchase) AS purchase_sessions   -- Sessions that completed checkout
+  FROM session_funnel
+  GROUP BY traffic_source
+)
+
+-- STEP 4: Final output — calculate stage-to-stage conversion and abandonment rates.
+SELECT
+  traffic_source,
+  total_sessions,
+  product_sessions,
+  cart_sessions,
+  purchase_sessions,
+
+  -- % of product viewers who added something to their cart
+  ROUND(SAFE_DIVIDE(cart_sessions, product_sessions) * 100,2) AS product_to_cart_pct,
+  -- % of cart sessions that actually completed checkout
+  ROUND(SAFE_DIVIDE(purchase_sessions, cart_sessions) * 100,2) AS cart_to_purchase_pct,
+  -- % of cart sessions that left WITHOUT purchasing (Cart Abandonment Rate)
+  ROUND(SAFE_DIVIDE(cart_sessions - purchase_sessions, cart_sessions) * 100,2) AS cart_abandonment_pct,
+  -- Overall end-to-end session conversion rate
+  ROUND(SAFE_DIVIDE(purchase_sessions, total_sessions) * 100,2) AS overall_conversion_pct
+FROM channel_counts
+ORDER BY overall_conversion_pct DESC;
+```
+:::
+
+```{r}
+#| label: fig-channel-funnel
+#| fig-cap: "Checkout Conversion vs. Cart Abandonment by Marketing Channel"
+#| fig-width: 8
+#| fig-height: 4.5
+
+df_funnel |>
+  ggplot(aes(x = reorder(traffic_source, overall_conversion_pct), y = overall_conversion_pct)) +
+  geom_col(fill = "#2563eb", width = 0.6) +
+  geom_text(
+    aes(label = paste0(overall_conversion_pct, "% (Abandon: ", cart_abandonment_pct, "%)")),
+    hjust = -0.05, size = 3.5
+  ) +
+  coord_flip() +
+  expand_limits(y = max(df_funnel$overall_conversion_pct) * 1.35) +
+  labs(
+    title = "Overall Session Conversion & Cart Abandonment by Channel",
+    x = "Traffic Source",
+    y = "End-to-End Conversion Rate (%)"
+  ) +
+  theme_minimal(base_size = 12)
+```
+
+```{r}
+#| label: test-funnel-channels
+#| code-summary: "Test whether overall conversion differs significantly across channels"
+
+funnel_test <- prop.test(
+  x = df_funnel$purchase_sessions,
+  n = df_funnel$total_sessions
+)
+
+tidy(funnel_test) |>
+  select(statistic, p.value, parameter, method) |>
+  gt() |>
+  fmt_number(columns = statistic, decimals = 2) |>
+  fmt_scientific(columns = p.value, decimals = 3)
+
+```
+
+Across all marketing channels, overall session conversion clusters tightly around \~26%, with no statistically significant difference across traffic sources (Pearson’s $\chi^2$ test for equality of proportions, $p \approx 0.50$). In a live retail environment, channels like Email, Organic Search, and Paid Social typically reflect very different levels of buyer intent and produce sharp divergence in both conversion and cart abandonment. Here, the uniform conversion profile—combined with the non-significant test result—serves as a clear statistical fingerprint that TheLook E-Commerce is a synthetically generated training warehouse rather than real human clickstream behavior. From a workflow standpoint, however, the pipeline demonstrates how BigQuery sessionization and R hypothesis testing work together as a built-in guardrail: confirming whether observed channel gaps are actionable before reallocating marketing spend.
+
+## Overall Takeaways
+
+- **Assortment & Margin:** Most categories hover near a 10.1% return rate. While **Clothing Sets** (\>13.5% returns, lowest margin) and **Suits** (\<8.5% returns) sit at opposite extremes, both have very low sales volume and require caution against small-sample variance. **Blazers & Jackets** stands out as the clearest growth candidate, pairing the highest net profit margin with a low return rate and below-median volume.
+
+- **Retention & Hook Categories:** Monthly cohorts show no fixed repurchase cycle, though recent cohorts display higher apparent retention. Repeat-purchase rates vary significantly by a customer's **entry ("hook") category**, pointing to first-product selection—rather than acquisition timing—as a stronger lens for segmenting customer profiles.
+
+- **Funnel & Scientific Guardrails:** Session conversion (\~26%) does not differ significantly across traffic sources ($p \approx 0.50$), exposing the synthetic nature of the public dataset and illustrating why formal statistical testing in R is an essential sanity check on top of cloud SQL aggregations.

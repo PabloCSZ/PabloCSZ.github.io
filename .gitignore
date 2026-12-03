@@ -1,0 +1,8 @@
+.Rproj.user
+.Rhistory
+.RData
+.Ruserdata
+projects/ecommerce_bigquery/Big_query_goals.xlsx
+
+/.quarto/
+**/*.quarto_ipynb

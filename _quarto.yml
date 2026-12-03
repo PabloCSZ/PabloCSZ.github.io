@@ -1,0 +1,24 @@
+project:
+  type: website
+  output-dir: docs          # Required for effortless GitHub Pages hosting
+
+website:
+  title: "My Personal projects"
+  navbar:
+    left:
+      - href: index.qmd
+        text: About
+      - href: projects.qmd
+        text: Projects
+      - href: cv.qmd
+        text: CV
+    right:
+      - icon: github
+        href: https://github.com/PabloCSZ
+      - icon: linkedin
+        href: linkedin.com/in/pablo-cesar-salazar-zarzosa-a0304367
+
+format:
+  html:
+    theme: cosmo           
+

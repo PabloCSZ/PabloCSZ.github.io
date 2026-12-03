@@ -1,0 +1,22 @@
+---
+title: "Pablo Salazar Zarzosa"
+about:
+  template: trestles
+  links:
+    - icon: github
+      text: GitHub
+      href: https://github.com/PabloCSZ
+    - icon: linkedin
+      text: LinkedIn
+      href: linkedin.com/in/pablo-cesar-salazar-zarzosa-a0304367
+---
+
+Hi, I’m Pablo. I’m a trans non-binary data scientist with over a decade of experience working at the intersection of statistical modeling, spatial analysis, and interactive visualization.
+
+My background is rooted in scientific research, where I learned that good data science isn’t about chasing the flashiest algorithm—it’s about asking honest questions that can, respecting the limits of your data, and building work that others can verify and actually use to improve people’s lives. Whether I’m working with complex spatial datasets, high-performance computing, or interactive web apps in R Shiny and Leaflet, my goal is always the same: turning noisy, technical information into something clear, transparent, and useful for real decisions.
+
+**Why this website exists**
+
+I built this space to be more than a résumé. It’s an open lab notebook where I share reproducible projects, document my ongoing exploration of cloud data tools like Google BigQuery, and dig into real-world problems I care about—including public-interest issues like the Spanish housing crisis alongside commercial analytics.
+
+If you’re a fellow researcher, a hiring manager, or someone from a local community curious about the data behind these topics, feel free to explore the [Projects](projects.qmd), check out my [CV](cv.qmd), or reach out—I’m always glad to compare notes and get feedback to pc_zarzosa_da\@proton.me

@@ -1,0 +1,6 @@
+traffic_source,total_sessions,product_sessions,cart_sessions,purchase_sessions,product_to_cart_pct,cart_to_purchase_pct,cart_abandonment_pct,overall_conversion_pct
+YouTube,68434,68434,43356,18360,63.35,42.35,57.65,26.83
+Organic,34111,34111,21541,9145,63.15,42.45,57.55,26.81
+Adwords,204319,204319,129315,54506,63.29,42.15,57.85,26.68
+Email,306693,306693,194085,81795,63.28,42.14,57.86,26.67
+Facebook,68299,68299,43250,18050,63.32,41.73,58.27,26.43

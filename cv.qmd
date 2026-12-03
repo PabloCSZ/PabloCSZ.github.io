@@ -1,0 +1,151 @@
+---
+title: "Curriculum Vitae"
+format:
+  html:
+    toc: true
+    toc-depth: 2
+    code-tools: false
+---
+
+**Pablo César Salazar Zarzosa**\
+Córdoba, Spain \| [pc_zarzosa_da\@proton.me](mailto:pc_zarzosa_da@proton.me) \| +34 622 24 26 35\
+[ORCID: 0000-0003-4520-9003](https://orcid.org/0000-0003-4520-9003) \| Web of Science ID: AAX-6646-2021 \| [LinkedIn](https://www.linkedin.com/in/pablo-cesar-salazar-zarzosa-a0304367)
+
+[Download Summary CV (PDF)](Pablo_Salazar_CV.pdf){.btn .btn-outline-primary .btn-sm}
+
+------------------------------------------------------------------------
+
+## Professional Summary
+
+Data Scientist with 10+ years of experience designing robust predictive models, developing interactive data applications, and extracting actionable insights from complex spatial datasets. Proven track record of leveraging High-Performance Computing (HPC) for advanced machine learning (RNNs) and deploying interactive web tools (R Shiny, Leaflet) to deliver accessible data solutions. Highly skilled at leading international, cross-functional projects and translating complex technical concepts into actionable strategies for non-technical stakeholders and community leaders.
+
+------------------------------------------------------------------------
+
+## Core Competencies
+
+| Domain | Key Skills & Expertise |
+|:-----------------------------------|:-----------------------------------|
+| **Data Science & ML** | Predictive modeling, RNNs, statistical analysis, experimental design |
+| **Programming & Tools** | Advanced R, R Markdown, Quarto, `keras3`, Python, SQL (Google BigQuery) |
+| **Visualization & Web** | R Shiny, Leaflet, interactive web dashboards, reproducible reporting |
+| **Technical & Research Domain** | Geospatial analysis, spatial data, climate gradient studies (ENSO), functional trait ecology, long-term field monitoring |
+| **Project Leadership** | Grant writing, international project coordination, budget management (\>€1M secured/managed), stakeholder engagement, scientific publishing |
+
+------------------------------------------------------------------------
+
+## Professional Experience
+
+### Project Lead & Data Analyst Researcher
+
+**University of Córdoba / International Consortia** \| *2020 – Present*
+
+- Led multi-disciplinary research teams across Spain, Peru, and Brazil, managing project budgets exceeding €800,000 (e.g., *Bestrops*, *FOR-CHANGE*).
+- Engineered robust predictive models and applied advanced machine learning techniques to analyze complex spatial and climatic datasets.
+- Developed and deployed interactive data dashboards and web applications using R, Quarto, and Shiny, ensuring transparent communication of findings to diverse stakeholders.
+- Supervised and mentored cross-functional teams, guiding PhD and undergraduate theses to completion.
+
+### Research Analyst
+
+**University of Piura & University of Córdoba** \| *2013 – 2019*
+
+- Designed scalable experimental frameworks and long-term monitoring pipelines for geospatial data collection in remote regions.
+- Secured over €200,000 in competitive project funding through rigorous proposal development and grant writing.
+- Published 20+ peer-reviewed articles showcasing expertise in spatial data processing and complex statistical analyses.
+
+------------------------------------------------------------------------
+
+## Education & Advanced Training
+
+### Degrees
+
+- **Ph.D. in Natural Resources and Sustainable Management** — University of Córdoba, Spain *(2013 – 2018)*
+- **M.Sc. in Productivity, Protection, and Plant Enhancement** — University of Córdoba, Spain *(2011 – 2012)*
+- **B.S. in Biology** — University of Córdoba, Spain *(2005 – 2011)*
+
+### Advanced Technical Training & Certifications
+
+- **Data Science: Machine Learning with Python** — Utrecht Summer School *(2025)*
+- **Techniques in Machine Learning for Scientific Research in R** — National Museum of Natural Sciences *(2022)*
+
+------------------------------------------------------------------------
+
+## Awards & Languages
+
+- **Award:** Elsevier Award — *Highest Impact in Prominent Research Areas* *(2019)*
+- **Languages:** Spanish (Native), English (High Level)
+
+------------------------------------------------------------------------
+
+## Interactive Web Applications & Online Presentations
+
+Web applications, interactive maps, and reproducible project workflows built with R Shiny, Leaflet, R Markdown, and Quarto *(primarily in Spanish for international research teams)*:
+
+- [Bestrops Project Website (Quarto / Netlify)](https://bestrops.netlify.app/)
+- [Bestrops ENSO Interactive Map (R Shiny)](https://ehchavo.shinyapps.io/Bestrops-enso-map/)
+- [Learning to build Structural equation models](https://rpubs.com/ehchavo/SEM)
+
+------------------------------------------------------------------------
+
+## Funded Research Projects
+
+1.  **Biodiversity and ecosystem services variability across the El Niño gradient in the Peruvian and Brazilian forests (*Bestrops*)** — 4th EU-LAC Joint Call in STI 2022 (PI: José Luis Quero) \| *Aug 2023 – Sep 2026* \| **€573,503**
+2.  **Multifuncionalidad de los bosques ibéricos ante el cambio climático** — Ref. PID2020-115809RB-I00, Ministerio de Ciencia e Innovación (PI: Rafael Villar) \| *Sep 2020 – Aug 2024* \| **€140,000**
+3.  **Funcionalidad y servicios ecosistémicos de los bosques andaluces y normarroquíes: relaciones con la diversidad vegetal y edáfica ante el cambio climático** — Ref. P18-RT-3455, Junta de Andalucía (PIs: José Luis Quero Pérez & Rafael Villar Montero) \| *Jan 2020 – Dec 2022* \| **€128,992**
+4.  **Ecología funcional de los bosques andaluces y predicciones sobre sus cambios futuros (*FOR-CHANGE*)** — Ref. UCO-FEDER 18 2794 MOD B, Junta de Andalucía (PI: Rafael Villar) \| *Jan 2020 – Dec 2021* \| **€51,500**
+5.  **Desarrollo de un modelo de manejo forestal sostenible de algarrobo basado en características climáticas, edáficas y ontogénicas de las poblaciones de bosque seco de Piura** — Ref. 163-2018-FONDECYT-BM-IADT-SE \| *2019 – 2020* \| **€30,000**
+6.  **Estudio de parámetros biológicos en *Prosopis* sp. como un registro paleoclimático: Fundamentos y uso de nuevos métodos de medición dendrocronológica** — Ref. 404-PNICP-PIBA-2014, Innóvate Perú \| *2014 – 2017* \| **€102,264**
+7.  **Rasgos funcionales de las poblaciones locales de algarrobo (*Prosopis pallida*) y su influencia sobre los servicios ecosistémicos en las principales comunidades rurales del norte de Perú** — Ref. 146-Fincyt-IB-2013, Innóvate Perú \| *2013 – 2016* \| **€102,289**
+
+------------------------------------------------------------------------
+
+## Peer-Reviewed Publications
+
+1.  **Salazar Zarzosa, P.**, Arana, A., Durán, J., Villar, R., Bastias, C.C., Jentsch, A., Wolff, P., Díaz Herraiz, A., Urquiza Muñoz, D., Cruz, G., Mendoza, Y., Rodríguez, G., Delgado-Baquerizo, M., & Quero, J.L. (2026). Drastic biodiversity transition as a function of rainfall patterns: From coastal drylands to Amazonian rainforests. *Journal of Biogeography*, 53. <https://doi.org/10.1111/jbi.70346>
+2.  **Salazar-Zarzosa, P.**, Arenas-Castro, S., Bastias, C.C., Urquiza Muñoz, D., Díaz Herraiz, A., Durán, J., Mendoza, Y., Jentsch, A., Wolff, P., Velasco, A., Cruz, G., & Quero, J.L. (2026). More diverse and structurally complex forests are less tightly coupled to ENSO forcing. *Remote Sensing Applications: Society and Environment*, 43, 102096. <https://doi.org/10.1016/j.rsase.2026.102096>
+3.  Krąpiec, M., **Salazar, P.**, Rakowski, A., Pawlyta, J., Ghezzi, I., Rodríguez, R., Mabres, A., Navarro-Cerrillo, R., Wiktorowski, D., & Minami, M. (2026). Annual rings of algarroba (*Neltuma pallida*) tree from northern Peru. *Radiocarbon*, 68, 751–761. <https://doi.org/10.1017/RDC.2026.10231>
+4.  **Salazar Zarzosa, P.**, Herraiz, A.D., Olmo, M., Ruiz-Benito, P., Barrón, V., Bastias, C.C., de la Riva, E.G., Quero, J.L., & Villar, R. (2025). Mediterranean shrub assemblage of holm oak forests (*Quercus ilex* L.) is driven by aridity and soil texture rather than forest biomass. *Forest Ecology and Management*, 584, 122586. <https://doi.org/10.1016/j.foreco.2025.122586>
+5.  Herraiz, A.D., **Salazar-Zarzosa, P.**, Acosta-Muñoz, C., Hernández-Clemente, R., & Villar, R. (2025). Aridity-induced phenological shifts and greening trends in Mediterranean forest species: Insights from 28 years of Landsat data in southern Spain. *Ecological Indicators*, 171, 113115. <https://doi.org/10.1016/j.ecolind.2025.113115>
+6.  Bastias, C.C., Rodríguez Castilla, G., **Salazar, P.C.**, et al. (2025). Differential aridity-induced variations in ecosystem multifunctionality between Iberian *Pinus* and *Quercus* Mediterranean forests. *Ecological Indicators*, 173, 113411. <https://doi.org/10.1016/j.ecolind.2025.113411>
+7.  Rodríguez-Castilla, G., Carpio, A.J., Bastias, C.C., **Salazar-Zarzosa, P.C.**, Herraiz, A.D., Quero, J.L., & Villar, R. (2025). Leaf functional traits as browsing indicators in understory woody species of Mediterranean forests. *Forest Ecology and Management*, 598, 123230. <https://doi.org/10.1016/j.foreco.2025.123230>
+8.  **Salazar, P.C.**, Navarro-Cerrillo, R.M., Palacios Mc Cubbin, E., Cruz, G., & López, M. (2023). Biomass estimation models for four priority *Prosopis* species: Tools required for forestry management in overexploited arid ecosystems. *Journal of Arid Environments*, 209, 104904. <https://doi.org/10.1016/j.jaridenv.2022.104904>
+9.  Herraiz, A.D., **Salazar-Zarzosa, P.C.**, Mesas, F.J., Arenas-Castro, S., Ruiz-Benito, P., & Villar, R. (2023). Modelling aboveground biomass and productivity and the impact of climate change in Mediterranean forests of South Spain. *Agricultural and Forest Meteorology*, 337, 109498. <https://doi.org/10.1016/j.agrformet.2023.109498>
+10. **Salazar Zarzosa, P.**, Díaz Herraiz, A., Olmo, M., Ruiz-Benito, P., Barrón, V., Bastias, C.C., de la Riva, E.G., & Villar, R. (2021). Linking functional traits with tree growth and forest productivity in *Quercus ilex* forests along a climatic gradient. *Science of the Total Environment*, 786, 147468. <https://doi.org/10.1016/j.scitotenv.2021.147468>
+11. **Salazar Zarzosa, P.**, Mendieta-Leiva, G., Navarro-Cerrillo, R.M., Cruz, G., Grados, N., & Villar, R. (2021). An ecological overview of *Prosopis pallida*, one of the most adapted dryland species to extreme climate events. *Journal of Arid Environments*, 193, 104576. <https://doi.org/10.1016/j.jaridenv.2021.104576>
+12. Suárez-Muñoz, M., Mina, M., **Salazar, P.C.**, Navarro-Cerrillo, R.M., Quero, J.L., & Bonet-García, F.J. (2021). A step-by-step guide to initialize and calibrate landscape models: A case study in the Mediterranean mountains. *Frontiers in Ecology and Evolution*, 9, 653393. <https://doi.org/10.3389/fevo.2021.653393>
+13. **Salazar Zarzosa, P.**, Palacios Mc Cubbin, E., Curiel Yuste, J., Muenchow, J., Cruz, G., & Rodríguez, R. (2020). Tree influence exacerbates the El Niño effects over soil CO₂ emissions and its microclimatic controls. *Applied Soil Ecology*, 147, 103379. <https://doi.org/10.1016/j.apsoil.2019.103379>
+14. **Salazar, P.C.**, Navarro-Cerrillo, R.M., Grados, N., Cruz, G., Barrón, V., & Villar, R. (2020). Leaf nutrients in *Prosopis pallida* are determined by soil chemical attributes under eutric conditions in a dryland forest. *Trees*. <https://doi.org/10.1007/s00468-020-02038-y>
+15. Muenchow, J., Dieker, P., Böttcher, T., Brock, J., Didenko, G., Fremout, T., Jakubka, D., Jentsch, A., Nüst, D., Richter, M., Rodríguez, E.F., Rodríguez, R.A., Rollenbeck, R., **Salazar Zarzosa, P.**, Schratz, P., & Brenning, A. (2020). Monitoring and predictive mapping of floristic biodiversity along a climatic gradient in ENSO’s terrestrial core region, NW Peru. *Ecography*, 43, 1878–1890. <https://doi.org/10.1111/ecog.05091>
+16. **Salazar, P.C.**, Navarro-Cerrillo, R.M., Cruz, G., Grados, N., Barrón, V., & Villar, R. (2019). Tree size and leaf traits determine the fertility island effect in *Prosopis pallida* dryland forest in Northern Peru. *Plant and Soil*, 437, 117–135. <https://doi.org/10.1007/s11104-019-03965-7>
+17. **Salazar, P.C.**, Navarro-Cerrillo, R.M., Cruz, G., Grados, N., & Villar, R. (2019). Variability in growth and biomass allocation and the phenotypic plasticity of seven *Prosopis pallida* populations in response to water availability. *Trees*. <https://doi.org/10.1007/s00468-019-01868-9>
+18. **Salazar, P.C.**, Navarro-Cerrillo, R.M., Cruz, G., & Villar, R. (2018). Intraspecific leaf functional trait variability of eight *Prosopis pallida* tree populations along a climatic gradient of the dry forests of northern Peru. *Journal of Arid Environments*, 152, 12–20. <https://doi.org/10.1016/j.jaridenv.2018.01.010>
+19. **Salazar, P.C.**, Navarro-Cerrillo, R.M., Ancajima, E., et al. (2018). Effect of climate and ENSO events on *Prosopis pallida* forests along a climatic gradient. *Forestry: An International Journal of Forest Research*, 165–177. <https://doi.org/10.1093/forestry/cpy014>
+20. Olmo, M., Villar, R., **Salazar, P.**, & Alburquerque, J.A. (2016). Changes in soil nutrient availability explain biochar’s impact on wheat root development. *Plant and Soil*, 399, 333–343. <https://doi.org/10.1007/s11104-015-2700-5>
+21. Alburquerque, J.A., **Salazar, P.**, Barrón, V., et al. (2013). Enhanced wheat yield by biochar addition under different mineral fertilization levels. *Agronomy for Sustainable Development*, 33, 475–484. <https://doi.org/10.1007/s13593-012-0128-3>
+
+------------------------------------------------------------------------
+
+## Conference Presentations
+
+1.  **Salazar Zarzosa, P.C.**, Bastias, C., Quero, J.L., & Villar, R. (2023). *Analyzing the relevance and limitations of key hypotheses in the plant ecology literature.* XVI Spanish National Congress of Terrestrial Ecology (AEET), Almería, Spain. **(Oral)**
+2.  **Salazar Zarzosa, P.C.**, Bastias, C., Quero, J.L., & Villar, R. (2022). *Soil conditions and forest canopy reduce aridity effect on shrub species composition of Mediterranean forests.* 2nd Meeting of the Iberian Ecological Society (SIBECOL), Aveiro, Portugal. **(Oral)**
+3.  **Salazar Zarzosa, P.C.**, Navarro-Cerrillo, R.M., Cruz, G., & Villar, R. (2019). *Surviving desertification and the flood: The case of Prosopis pallida populations in the North Peruvian coast.* Ecodesert: Geoecology and Desertification, Almería, Spain (21 Feb 2019). **(Oral)**
+4.  **Salazar Zarzosa, P.**, Ghezzi, I., Palacios, E., Ancajima, E., Rodríguez, R., Cruz, G., Navarro-Cerrillo, R.M., & Mabres, A. (2017). *Impacto del cambio climático sobre el crecimiento del algarrobo (Prosopis pallida).* Congreso Internacional del Cambio Climático y sus Impactos, Huaraz, Peru (1 Dec 2017). **(Oral)**
+5.  Palacios, E., Navarro-Cerrillo, R.M., Horna, V., Rodríguez, R., Mabres, A., & **Salazar Zarzosa, P.** (2017). *Annual variation and influence of climate on tree ring formation of Prosopis pallida under ENSO and non-ENSO conditions.* III International Xylem Meeting, Bordeaux, France (28 Sep 2017). **(Poster)**
+6.  **Salazar Zarzosa, P.C.**, Navarro-Cerrillo, R.M., Cruz, G., & Villar, R. (2017). *El perfil funcional del desierto: Conociendo la variabilidad intraespecífica del algarrobo (Prosopis pallida) a través del estudio de rasgos foliares.* Encuentro Científico Internacional, Lima, Peru (1 Aug 2017). **(Oral)**
+7.  **Salazar Zarzosa, P.C.**, Navarro-Cerrillo, R.M., Cruz, G., & Villar, R. (2017). *Phenotypic plasticity to ENSO and non-ENSO rainfall regimes in Prosopis pallida populations of North Peru.* XIII Congreso Nacional de la Asociación Española de Ecología Terrestre (AEET), Seville, Spain (2 Feb 2017). **(Poster)**
+8.  **Salazar Zarzosa, P.C.**, Navarro-Cerrillo, R.M., Cruz, G., & Villar, R. (2016). *Intraspecific functional leaf traits variability of eight algarrobo (Prosopis pallida) populations along a climate gradient.* 4º Congreso Ibérico de Ecología, Coimbra, Portugal (8 Jun 2016). **(Oral)**
+
+------------------------------------------------------------------------
+
+## Thesis Supervision
+
+### Ph.D. Thesis
+
+- **Aurelio Díaz Herraiz (2023):** *Drivers of growth, biomass, and production of Mediterranean forests under different levels of aridity and ecological scales.*
+
+### Undergraduate Theses
+
+- **Palacios, E. (2017):** *Relación entre la distribución intra-anual de los vasos xilemáticos en la madera de Prosopis sp. (algarrobo) y la variabilidad climática durante un año de evento El Niño* (21 Dec 2017).
+- **Canterac Aguirre, J. (2017):** *Regeneración y capacidad de reclutamiento de Prosopis pallida "algarrobo" del bosque seco "Rinconada", Distrito El Arenal, Provincia de Paita* (23 Aug 2017).
+- **Balcázar Huamán, M. (2017):** *Variabilidad de rasgos funcionales de 7 poblaciones de algarrobo (Prosopis pallida) bajo condiciones controladas* (14 Jun 2017).
+- **Ancajima More, E. (2017):** \*Dendrocronología de Prosopis en la Región
