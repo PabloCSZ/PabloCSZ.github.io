@@ -13,7 +13,7 @@ about:
 
 Hi, I’m Pablo. I’m a trans non-binary data scientist with over a decade of experience working at the intersection of statistical modeling, spatial analysis, and interactive visualization.
 
-My background is rooted in scientific research, where I learned that good data science isn’t about chasing the flashiest algorithm—it’s about asking honest questions that can, respecting the limits of your data, and building work that others can verify and actually use to improve people’s lives. Whether I’m working with complex spatial datasets, high-performance computing, or interactive web apps in R Shiny and Leaflet, my goal is always the same: turning noisy, technical information into something clear, transparent, and useful for real decisions.
+My background is rooted in scientific research, where I learned that good data science isn’t about chasing the flashiest algorithm—it’s about asking honest questions, respecting the limits of your data, and building work that others can verify and actually use to improve people’s lives. Whether I’m working with complex spatial datasets, high-performance computing, or interactive web apps in R Shiny and Leaflet, my goal is always the same: turning noisy, technical information into something clear, transparent, and useful for real decisions.
 
 **Why this website exists**
 
